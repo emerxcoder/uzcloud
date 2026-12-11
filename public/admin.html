@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UzCloud — Alohida Admin Konsol</title>
+  <link rel="stylesheet" href="/css/main.css" />
+  <link rel="stylesheet" href="/css/admin.css" />
+</head>
+<body>
+  <!-- SPLIT ENTERPRISE ADMIN LOGIN GATE -->
+  <section id="admin-login-screen" class="admin-gate">
+    <div class="gate-left">
+      <div class="brand brand-inverse" style="position:relative; z-index:1;">
+        <span class="brand-mark">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+        </span>
+        <span class="brand-text">Uz<span>Cloud</span></span>
+        <span class="admin-pill">OPERATIONS</span>
+      </div>
+
+      <div class="gate-left-content">
+        <h1>UzCloud Administrator Boshqaruv Konsoli</h1>
+        <p>
+          Foydalanuvchilar hisoblari, ajratilgan bulut xotirasi kvotalari va o'zbek so'midagi
+          tarif tushumlarini monitoring qilish uchun alohida himoyalangan tizim.
+        </p>
+
+        <div class="gate-points">
+          <div class="gate-point">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" style="flex-shrink:0; margin-top:2px;"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
+            <span><strong>Zero-Knowledge Maxfiylik:</strong> Foydalanuvchi fayllari brauzerda AES-256-GCM bilan shifrlangan va administrator uchun yopiq.</span>
+          </div>
+          <div class="gate-point">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" style="flex-shrink:0; margin-top:2px;"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>
+            <span><strong>To'liq Kvota Nazorati:</strong> Har bir foydalanuvchining 500 MB bonusi, oylik va doimiy xotirasi real vaqtda ko'rinadi.</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="position:relative; z-index:1; font-size:0.78rem; color:#64748b;">
+        UzCloud Infrastructure Security · Alohida izolyatsiyalangan sessiya
+      </div>
+    </div>
+
+    <div class="gate-right">
+      <div class="gate-card">
+        <h2>Admin Panelga kirish</h2>
+        <p class="sub">Administrator login va parolini kiriting</p>
+
+        <div id="admin-login-error" class="alert alert-error hidden"></div>
+
+        <form id="form-admin-login">
+          <div class="form-group">
+            <label class="form-label" for="admin-username">Administrator logini</label>
+            <input type="text" id="admin-username" class="form-input" placeholder="admin" required autocomplete="username" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="admin-password">Parol</label>
+            <input type="password" id="admin-password" class="form-input" placeholder="Parolni kiriting" required autocomplete="current-password" />
+          </div>
+          <button type="submit" class="btn btn-dark" style="width:100%;" id="btn-admin-submit">
+            Konsolga kirish
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ADMIN CONSOLE SCREEN -->
+  <div id="admin-console-screen" class="hidden">
+    <header class="admin-topbar">
+      <div class="admin-topbar-inner">
+        <div class="brand brand-inverse">
+          <span class="brand-mark">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+          </span>
+          <span class="brand-text">Uz<span>Cloud</span></span>
+          <span class="admin-pill">ADMIN KONSOL</span>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:10px;">
+          <button class="btn btn-sm" id="btn-admin-refresh" style="background:rgba(255,255,255,0.08); color:#f8fafc; border-color:rgba(255,255,255,0.16);">Yangilash</button>
+          <span class="tag" id="admin-name-badge" style="background:rgba(255,255,255,0.08); color:#e2e8f0; border-color:rgba(255,255,255,0.15);">admin</span>
+          <button class="btn btn-danger btn-sm" id="btn-admin-logout">Chiqish</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="admin-main">
+      <!-- Zero-Knowledge Privacy Lock Strip -->
+      <div class="zk-strip">
+        <div>
+          <strong>Zero-Knowledge Maxfiylik Himoyasi Faol (AES-256-GCM)</strong>
+          <p id="privacy-note-text">
+            UzCloud foydalanuvchilarining barcha fayllari, nomlari va tavsiflari brauzerda shifrlangan. Administrator faqat ro'yxatdan o'tgan foydalanuvchilar va ularning xotira hajmini ko'ra oladi.
+          </p>
+        </div>
+        <span class="tag tag-emerald">Fayl mazmuniga kirish: BLOKLANGAN</span>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="admin-kpi-grid">
+        <div class="admin-kpi">
+          <div class="admin-kpi-head">
+            <span>Ro'yxatdan o'tgan foydalanuvchilar</span>
+            <span class="tag tag-brand">Aktiv</span>
+          </div>
+          <div class="admin-kpi-val tabular" id="adm-kpi-users">0</div>
+          <div class="admin-kpi-sub" id="adm-kpi-buckets">0 ta bucket · 0 ta shifrlangan obyekt</div>
+        </div>
+
+        <div class="admin-kpi">
+          <div class="admin-kpi-head">
+            <span>Jami ajratilgan xotira</span>
+            <span class="tag tag-teal">Kvota</span>
+          </div>
+          <div class="admin-kpi-val tabular" id="adm-kpi-allocated">0 B</div>
+          <div class="admin-kpi-sub" id="adm-kpi-alloc-breakdown">Bonus + Oylik + Doimiy</div>
+        </div>
+
+        <div class="admin-kpi">
+          <div class="admin-kpi-head">
+            <span>Jami band qilingan xotira</span>
+            <span class="tag tag-neutral">Sarflangan</span>
+          </div>
+          <div class="admin-kpi-val tabular" id="adm-kpi-used" style="color:var(--brand);">0 B</div>
+          <div class="admin-kpi-sub" id="adm-kpi-free">Bo'sh joy: 0 B</div>
+        </div>
+
+        <div class="admin-kpi">
+          <div class="admin-kpi-head">
+            <span>Jami tushum (UZS)</span>
+            <span class="tag tag-emerald">So'm</span>
+          </div>
+          <div class="admin-kpi-val tabular" id="adm-kpi-revenue" style="color:var(--emerald);">0 so'm</div>
+          <div class="admin-kpi-sub" id="adm-kpi-rev-breakdown">Oylik: 0 so'm · Doimiy: 0 so'm</div>
+        </div>
+      </div>
+
+      <!-- Platform Storage Charts -->
+      <div class="admin-charts-row">
+        <div class="admin-surface" style="margin-bottom:0;">
+          <div class="admin-surface-head" style="margin-bottom:8px;">
+            <h2>Ajratilgan Xotira Tarkibi</h2>
+            <span class="tag tag-brand tabular" id="adm-total-alloc-badge">0 B</span>
+          </div>
+          <div class="stacked-bar">
+            <div class="stacked-seg" id="adm-seg-bonus" style="background:#059669; width:0%;"></div>
+            <div class="stacked-seg" id="adm-seg-monthly" style="background:#0d9488; width:0%;"></div>
+            <div class="stacked-seg" id="adm-seg-permanent" style="background:#1d4ed8; width:0%;"></div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <span class="tag tag-emerald tabular" id="adm-lbl-bonus">Bonus: 0 B</span>
+            <span class="tag tag-teal tabular" id="adm-lbl-monthly">Oylik: 0 B</span>
+            <span class="tag tag-brand tabular" id="adm-lbl-permanent">Doimiy: 0 B</span>
+          </div>
+        </div>
+
+        <div class="admin-surface" style="margin-bottom:0;">
+          <div class="admin-surface-head" style="margin-bottom:8px;">
+            <h2>Umumiy Xotira Bandligi</h2>
+            <span class="tag tag-emerald tabular" id="adm-used-pct-badge">0% band</span>
+          </div>
+          <div class="stacked-bar">
+            <div class="stacked-seg" id="adm-seg-used" style="background:#1d4ed8; width:0%;"></div>
+            <div class="stacked-seg" id="adm-seg-free" style="background:#a7f3d0; width:100%;"></div>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:0.84rem; color:var(--ink-secondary);">
+            <span>Band: <strong class="tabular" style="color:var(--ink);" id="adm-lbl-used">0 B</strong></span>
+            <span>Bo'sh: <strong class="tabular" style="color:var(--emerald);" id="adm-lbl-free">0 B</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Registered Users Table -->
+      <div class="admin-surface">
+        <div class="admin-surface-head">
+          <div>
+            <h2>Ro'yxatdan o'tgan foydalanuvchilar va ularning xotirasi</h2>
+            <p style="font-size:0.8rem; color:var(--ink-muted);">
+              Har bir foydalanuvchining 500 MB bonusi, oylik, doimiy, jami, band va bo'sh xotira hajmi
+            </p>
+          </div>
+          <input type="text" id="admin-user-search" class="form-input" style="max-width:290px;" placeholder="Login yoki email bo'yicha qidirish..." />
+        </div>
+
+        <div class="table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Foydalanuvchi</th>
+                <th>Ro'yxatdan o'tgan</th>
+                <th>500 MB Bonus</th>
+                <th>Oylik xotira</th>
+                <th>Doimiy xotira</th>
+                <th>Jami xotira</th>
+                <th>Band / Bo'sh joy</th>
+                <th>Obyektlar</th>
+                <th>Amal</th>
+              </tr>
+            </thead>
+            <tbody id="admin-users-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Recent UZS Purchases -->
+      <div class="admin-surface">
+        <div class="admin-surface-head">
+          <h2>So'nggi xotira xaridlari</h2>
+          <span class="tag tag-emerald" id="adm-purchases-count">0 ta xarid</span>
+        </div>
+        <div class="table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Foydalanuvchi</th>
+                <th>Tarif</th>
+                <th>Turi</th>
+                <th>Hajm</th>
+                <th>Summa</th>
+                <th>Sana</th>
+                <th>Muddat</th>
+              </tr>
+            </thead>
+            <tbody id="admin-purchases-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL: USER STORAGE DETAIL (Zero-Knowledge Safe) -->
+  <div class="modal-backdrop" id="modal-admin-user">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3 id="modal-admin-user-title">Foydalanuvchi xotira hisoboti</h3>
+        <button class="modal-close" data-close-modal="modal-admin-user">&times;</button>
+      </div>
+      <div class="modal-body" id="modal-admin-user-body"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="modal-admin-user">Yopish</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>

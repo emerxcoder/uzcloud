@@ -1,0 +1,12 @@
+{
+  "name": "uzcloud-object-storage",
+  "version": "2.0.0",
+  "description": "UzCloud — Amazon S3 arxitekturasi asosidagi shifrlangan bulutli xotira platformasi",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}
